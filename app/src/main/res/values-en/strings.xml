@@ -1,0 +1,7 @@
+<resources>
+    <string name="file_picker_failed">Could not open the file picker.</string>
+    <string name="backup_interrupted">The backup was not saved. Please try again.</string>
+    <string name="webview_old_title">Update required</string>
+    <string name="webview_old_message">Android System WebView (or Chrome) is outdated or turned off, so the diary cannot open. Update it or turn it on in the Play Store, then open the app again.</string>
+    <string name="webview_old_update">Update</string>
+</resources>

@@ -1,0 +1,8 @@
+<resources>
+    <string name="app_name" translatable="false">마음 일기장</string>
+    <string name="file_picker_failed">파일 선택기를 열 수 없습니다.</string>
+    <string name="backup_interrupted">백업 저장에 실패했습니다. 다시 시도해 주세요.</string>
+    <string name="webview_old_title">업데이트가 필요합니다</string>
+    <string name="webview_old_message">Android System WebView(또는 Chrome)가 오래되었거나 꺼져 있어 일기장을 열 수 없습니다. Play 스토어에서 업데이트하거나 켠 뒤 다시 열어 주세요.</string>
+    <string name="webview_old_update">업데이트</string>
+</resources>

@@ -1,0 +1,7 @@
+<resources>
+    <!-- 밝은 내비게이션 바에 어두운 버튼을 쓰는 설정은 Android 8.1부터 있습니다. -->
+    <style name="Theme.MaeumDiary" parent="Theme.MaeumDiary.Base">
+        <item name="android:navigationBarColor">#FFF8F6</item>
+        <item name="android:windowLightNavigationBar">true</item>
+    </style>
+</resources>

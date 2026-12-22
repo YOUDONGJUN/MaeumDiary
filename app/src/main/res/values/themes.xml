@@ -1,0 +1,11 @@
+<resources>
+    <style name="Theme.MaeumDiary.Base" parent="android:style/Theme.Material.Light.NoActionBar">
+        <item name="android:fontFamily">sans</item>
+        <item name="android:colorAccent">#F55D91</item>
+        <item name="android:statusBarColor">#FFF8F6</item>
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:windowActionModeOverlay">true</item>
+    </style>
+
+    <style name="Theme.MaeumDiary" parent="Theme.MaeumDiary.Base" />
+</resources>

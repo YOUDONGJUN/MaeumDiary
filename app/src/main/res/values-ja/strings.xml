@@ -1,0 +1,7 @@
+<resources>
+    <string name="file_picker_failed">ファイル選択画面を開けません。</string>
+    <string name="backup_interrupted">バックアップを保存できませんでした。もう一度お試しください。</string>
+    <string name="webview_old_title">アップデートが必要です</string>
+    <string name="webview_old_message">Android System WebView（または Chrome）が古いか無効になっているため、日記を開けません。Play ストアで更新または有効にしてから、もう一度開いてください。</string>
+    <string name="webview_old_update">アップデート</string>
+</resources>

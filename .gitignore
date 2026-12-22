@@ -1,0 +1,18 @@
+# 빌드 결과물
+.gradle/
+build/
+*.apk
+*.aab
+
+# 내 PC에만 해당하는 설정
+local.properties
+.idea/
+*.iml
+.DS_Store
+Thumbs.db
+
+# 앱 서명 키 (절대 올리지 않음)
+*.jks
+*.keystore
+*.p12
+keystore.properties
