@@ -743,8 +743,8 @@ html.appLocked,html.appLocked body{overflow:hidden!important}
 .actions{display:flex!important;gap:10px;flex-wrap:wrap;margin-top:18px}
 #saveBtn,#clearBtn{display:inline-flex!important;align-items:center;justify-content:center}
 #settingsOpenBtn{width:100%;margin:14px 0;min-height:54px;font-weight:900;font-size:16px}
-#settingsModal{display:none;position:fixed;inset:0;z-index:2147483647;background:rgba(0,0,0,.38);align-items:center;justify-content:center;padding:16px}
-#settingsModal.open{display:flex}
+#settingsModal,#privacyModal{display:none;position:fixed;inset:0;z-index:2147483647;background:rgba(0,0,0,.38);align-items:center;justify-content:center;padding:16px}
+#settingsModal.open,#privacyModal.open{display:flex}
 .settingsDialog{width:min(480px,96vw);max-height:88vh;overflow:auto;background:#fff;border-radius:26px;padding:20px;box-shadow:0 20px 70px rgba(0,0,0,.25)}
 .settingsHeader{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px}
 .settingsHeader h3{margin:0;font-size:22px}.settingsClose{width:42px;height:42px;border-radius:50%;padding:0;font-size:20px}
@@ -767,6 +767,11 @@ html.appLocked,html.appLocked body{overflow:hidden!important}
 #autoBackupButtons[hidden]{display:none}
 #autoBackupNote{margin:0 0 8px;padding:10px 12px;border-radius:14px;background:#fff8ec;color:#7a5a2b;font-size:12.5px;line-height:1.55;word-break:keep-all;overflow-wrap:anywhere}
 #autoBackupNote.warn{background:#fff3f3;color:#a74646}
+.privacyText{display:none;color:#4d3d47;font-size:14.5px;line-height:1.7;word-break:keep-all;overflow-wrap:anywhere}
+html[lang="ko"] .privacyText[lang="ko"],html[lang="en"] .privacyText[lang="en"],html[lang="ja"] .privacyText[lang="ja"]{display:block}
+.privacyText[lang="ja"]{word-break:normal}
+.privacyText h2{margin:22px 0 6px;font-size:16px;line-height:1.5}.privacyText p{margin:0 0 8px}.privacyText .date{color:#75656f;font-size:13.5px}
+.privacyText ul{margin:0 0 8px;padding-left:18px}.privacyText li{margin:4px 0}
 </style>
 
 
@@ -3819,8 +3824,133 @@ setTimeout(localizeFinal,120);
    </select>
   </div>
   <div class="settingsSection">
+   <div id="settingsInfoTitle" class="settingsSectionTitle">ℹ️ 앱 정보</div>
+   <button id="settingsPrivacy" class="secondary" type="button" style="width:100%">📄 개인정보처리방침</button>
+  </div>
+  <div class="settingsSection">
    <div id="settingsDangerTitle" class="settingsSectionTitle">⚠️ 데이터 초기화</div>
    <button id="settingsDeleteAll" class="secondary dangerBtn" type="button" style="width:100%">🗑️ 전체 데이터 삭제</button>
+  </div>
+ </div>
+</div>
+
+<!-- 개인정보처리방침: 웹에 공개한 docs/privacy.html과 같은 내용입니다. 고칠 때는 두 곳을 함께 고칩니다. -->
+<div id="privacyModal" aria-hidden="true">
+ <div class="settingsDialog" role="dialog" aria-modal="true" aria-labelledby="privacyTitle">
+  <div class="settingsHeader"><h3 id="privacyTitle">개인정보처리방침</h3><button id="privacyClose" class="secondary settingsClose" type="button" aria-label="닫기">×</button></div>
+  <div class="privacyText" lang="ko">
+   <p class="date">시행일: 2026년 12월 22일</p>
+   <p>마음 일기장(앱 ID: com.maeum.diary, 이하 ‘앱’)은 일기를 휴대폰 안에 저장하는 안드로이드 앱입니다. 앱은 이용자의 개인정보를 개발자에게 보내지 않으며, 개발자는 이용자의 일기와 사진을 받거나 볼 수 없습니다.</p>
+   <h2>1. 앱이 휴대폰에 저장하는 정보</h2>
+   <ul>
+   <li>일기: 날짜, 분류, 감정, 감정 강도, 직접 적은 글</li>
+   <li>사진: 이용자가 골라서 일기에 붙인 사진. 앱은 고르지 않은 사진을 볼 수 없습니다.</li>
+   <li>설정: 화면 언어, 직접 만든 분류, 쓰던 글, 앱 잠금 설정, 자동 백업 위치. 잠금 PIN은 숫자 그대로 두지 않고 변환한 값으로 저장합니다.</li>
+   </ul>
+   <p>이 정보는 일기를 쓰고 다시 보는 데에만 쓰이며, 휴대폰의 앱 전용 폴더에 저장됩니다.</p>
+   <h2>2. 수집과 제공</h2>
+   <p>앱에는 인터넷 접속 권한이 없어 위 정보를 외부로 전송하지 않습니다. 회원가입, 광고, 이용 분석 도구도 없습니다. 개발자는 개인정보를 수집하지 않으므로 다른 사람이나 회사에 제공하거나 판매하지 않습니다.</p>
+   <h2>3. 백업 파일과 휴대폰 변경</h2>
+   <ul>
+   <li>백업 파일은 이용자가 백업을 실행하거나 자동 백업을 켰을 때만, 이용자가 고른 위치에 만들어집니다.</li>
+   <li>구글 드라이브 같은 클라우드를 고르면 그 서비스가 파일을 보관합니다. 이때는 해당 서비스의 개인정보처리방침이 적용됩니다.</li>
+   <li>백업 파일에는 암호가 없습니다. 파일을 가진 사람은 일기를 읽을 수 있으니 본인만 쓰는 곳에 보관해 주세요.</li>
+   <li>안드로이드의 구글 클라우드 백업에는 일기가 포함되지 않습니다. 새 휴대폰으로 데이터를 직접 옮기는 안드로이드 기능을 쓰면 일기도 함께 옮겨질 수 있습니다.</li>
+   </ul>
+   <h2>4. 정보 보호</h2>
+   <p>앱 전용 폴더는 다른 앱이 열어 볼 수 없습니다. 이용자는 숫자 6자리 PIN으로 앱을 잠글 수 있습니다. PIN을 다시 만들 때는 휴대폰의 화면 잠금으로 본인을 확인하며, 앱은 확인에 성공했는지만 전달받고 지문이나 비밀번호는 받지 않습니다.</p>
+   <h2>5. 보관과 삭제</h2>
+   <ul>
+   <li>일기는 이용자가 지울 때까지 휴대폰에 보관됩니다.</li>
+   <li>일기를 하나씩 지우거나, 설정의 ‘전체 데이터 삭제’로 일기와 사진을 모두 지울 수 있습니다. 앱을 삭제하면 설정까지 함께 지워집니다.</li>
+   <li>하나씩 지운 일기는 파일 손상에 대비한 직전 저장본에 남아 있다가, 이후 일기를 저장할 때 지워집니다.</li>
+   <li>이용자가 따로 만든 백업 파일은 앱을 삭제해도 남습니다. 필요 없으면 직접 지워 주세요.</li>
+   </ul>
+   <h2>6. 구글 플레이</h2>
+   <p>앱을 구글 플레이에서 설치하면 구글이 설치 기록이나 오류 정보를 처리할 수 있습니다. 이 정보에는 구글의 개인정보처리방침이 적용되며, 여기에 일기 내용은 들어가지 않습니다.</p>
+   <h2>7. 어린이의 개인정보</h2>
+   <p>앱은 나이와 관계없이 누구의 개인정보도 수집하지 않습니다.</p>
+   <h2>8. 문의</h2>
+   <p>개인정보에 관해 궁금한 점은 아래 메일로 보내 주세요. 보내 주신 메일 주소와 내용은 답변하는 데에만 씁니다.</p>
+   <p>마음 일기장 개발자: star97999@gmail.com</p>
+   <h2>9. 변경</h2>
+   <p>내용이 바뀌면 아래 주소에 올리고 시행일을 고칩니다.<br>https://youdongjun.github.io/MaeumDiary/privacy.html</p>
+  </div>
+  <div class="privacyText" lang="en">
+   <p class="date">Effective date: December 22, 2026</p>
+   <p>Mind Diary (마음 일기장, app ID: com.maeum.diary, “the app”) is an Android app that keeps your diary on your phone. The app does not send your personal information to the developer, and the developer cannot receive or view your entries or photos.</p>
+   <h2>1. Information the app stores on your phone</h2>
+   <ul>
+   <li>Entries: date, category, emotions, emotion intensity, and the text you write</li>
+   <li>Photos: only the photos you choose to attach. The app cannot see photos you did not choose.</li>
+   <li>Settings: display language, categories you created, your unfinished draft, app lock settings, and the auto backup location. The lock PIN is stored as a converted value, not as the digits themselves.</li>
+   </ul>
+   <p>This information is used only to let you write and read your diary. It is stored in the app’s private folder on your phone.</p>
+   <h2>2. Collection and sharing</h2>
+   <p>The app has no internet permission and does not transmit this information. It has no accounts, ads, or analytics tools. The developer collects no personal information, and therefore does not share or sell any.</p>
+   <h2>3. Backup files and changing phones</h2>
+   <ul>
+   <li>A backup file is created only when you run a backup or turn on auto backup, and only in the location you choose.</li>
+   <li>If you choose a cloud service such as Google Drive, that service stores the file and its own privacy policy applies.</li>
+   <li>Backup files are not encrypted. Anyone who has the file can read your diary, so keep it somewhere only you can access.</li>
+   <li>Your diary is excluded from Android’s Google cloud backup. If you use Android’s feature for transferring data directly to a new phone, your diary may be transferred with it.</li>
+   </ul>
+   <h2>4. How your information is protected</h2>
+   <p>Other apps cannot open the app’s private folder. You can lock the app with a 6-digit PIN. When you reset the PIN, your phone’s screen lock confirms that it is you. The app only learns whether that check succeeded and never receives your fingerprint or password.</p>
+   <h2>5. Retention and deletion</h2>
+   <ul>
+   <li>Entries stay on your phone until you delete them.</li>
+   <li>You can delete entries one at a time, or delete all entries and photos with “Delete All Data” in Settings. Uninstalling the app also removes its settings.</li>
+   <li>An entry you delete individually remains in the previous saved copy, which is kept in case of file damage, and is removed when the diary is saved again later.</li>
+   <li>Backup files you created remain after the app is uninstalled. Please delete them yourself if you no longer need them.</li>
+   </ul>
+   <h2>6. Google Play</h2>
+   <p>When you install the app from Google Play, Google may process installation records and error information under Google’s own privacy policy. This does not include your diary entries.</p>
+   <h2>7. Children</h2>
+   <p>The app does not collect personal information from anyone, regardless of age.</p>
+   <h2>8. Contact</h2>
+   <p>Please send privacy questions to the address below. Your email address and message are used only to reply to you.</p>
+   <p>Mind Diary developer: star97999@gmail.com</p>
+   <h2>9. Changes</h2>
+   <p>If this policy changes, the new version will be posted at the address below with a new effective date.<br>https://youdongjun.github.io/MaeumDiary/privacy.html</p>
+  </div>
+  <div class="privacyText" lang="ja">
+   <p class="date">施行日：2026年12月22日</p>
+   <p>こころ日記（마음 일기장、アプリID：com.maeum.diary、以下「本アプリ」）は、日記をスマートフォンの中に保存するAndroidアプリです。本アプリが利用者の個人情報を開発者に送信することはなく、開発者が日記や写真を受け取ったり見たりすることはできません。</p>
+   <h2>1. スマートフォンに保存する情報</h2>
+   <ul>
+   <li>日記：日付、分類、感情、感情の強さ、入力した文章</li>
+   <li>写真：利用者が選んで日記に付けた写真。選んでいない写真を本アプリが見ることはできません。</li>
+   <li>設定：表示言語、自分で作った分類、書きかけの文章、アプリロックの設定、自動バックアップの保存先。ロック用のPINは数字のままではなく、変換した値で保存します。</li>
+   </ul>
+   <p>これらの情報は日記を書いて読み返すためだけに使い、スマートフォン内のアプリ専用フォルダに保存します。</p>
+   <h2>2. 収集と提供</h2>
+   <p>本アプリにはインターネット接続の権限がなく、上記の情報を外部に送信しません。会員登録、広告、利用状況の分析ツールもありません。開発者は個人情報を収集しないため、第三者への提供や販売も行いません。</p>
+   <h2>3. バックアップファイルと機種変更</h2>
+   <ul>
+   <li>バックアップファイルは、利用者がバックアップを実行したとき、または自動バックアップをオンにしたときだけ、利用者が選んだ場所に作成します。</li>
+   <li>Googleドライブなどのクラウドを選んだ場合は、そのサービスがファイルを保管し、そのサービスのプライバシーポリシーが適用されます。</li>
+   <li>バックアップファイルは暗号化されていません。ファイルを持っている人は日記を読めるため、自分だけが使う場所に保管してください。</li>
+   <li>AndroidのGoogleクラウドバックアップに日記は含まれません。新しいスマートフォンへデータを直接移すAndroidの機能を使うと、日記も一緒に移ることがあります。</li>
+   </ul>
+   <h2>4. 情報の保護</h2>
+   <p>アプリ専用フォルダを他のアプリが開くことはできません。6桁のPINで本アプリをロックできます。PINを作り直すときはスマートフォンの画面ロックで本人確認を行います。本アプリが受け取るのは確認に成功したかどうかだけで、指紋やパスワードは受け取りません。</p>
+   <h2>5. 保管と削除</h2>
+   <ul>
+   <li>日記は、利用者が削除するまでスマートフォンに保管されます。</li>
+   <li>日記は一件ずつ削除できます。設定の「全データを削除」では、すべての日記と写真を削除できます。アプリをアンインストールすると設定も削除されます。</li>
+   <li>一件ずつ削除した日記は、ファイルの破損に備えた直前の保存データに残り、その後日記を保存したときに削除されます。</li>
+   <li>利用者が作成したバックアップファイルは、アプリをアンインストールしても残ります。不要な場合はご自身で削除してください。</li>
+   </ul>
+   <h2>6. Google Play</h2>
+   <p>Google Playからインストールすると、Googleがインストール記録やエラー情報を処理することがあります。この情報にはGoogleのプライバシーポリシーが適用され、日記の内容は含まれません。</p>
+   <h2>7. 子どもの個人情報</h2>
+   <p>本アプリは、年齢にかかわらず、誰の個人情報も収集しません。</p>
+   <h2>8. お問い合わせ</h2>
+   <p>個人情報に関するご質問は、下記のメールアドレスにお送りください。いただいたメールアドレスと内容は、返信のためだけに使います。</p>
+   <p>こころ日記 開発者：star97999@gmail.com</p>
+   <h2>9. 変更</h2>
+   <p>内容を変更する場合は、下記のアドレスに掲載し、施行日を更新します。<br>https://youdongjun.github.io/MaeumDiary/privacy.html</p>
   </div>
  </div>
 </div>
@@ -3841,6 +3971,10 @@ function open(){window.mindDiaryRefreshAutoBackup?.();window.updateDataManagemen
 function close(){modal.classList.remove("open");modal.setAttribute("aria-hidden","true")}
 $("settingsOpenBtn")?.addEventListener("click",open);$("settingsCloseBtn")?.addEventListener("click",close);
 modal?.addEventListener("click",e=>{if(e.target===modal)close()});
+const privacy=$("privacyModal");
+function showPrivacy(on){privacy.classList.toggle("open",on);privacy.setAttribute("aria-hidden",String(!on));if(on)privacy.firstElementChild.scrollTop=0}
+$("settingsPrivacy").addEventListener("click",()=>showPrivacy(true));$("privacyClose").addEventListener("click",()=>showPrivacy(false));
+privacy.addEventListener("click",e=>{if(e.target===privacy)showPrivacy(false)});
 $("settingsFullBackup")?.addEventListener("click",()=>$("backupFullBtn")?.click());
 $("settingsTextBackup")?.addEventListener("click",()=>$("backupTextBtn")?.click());
 $("settingsRestore")?.addEventListener("click",()=>$("importBtn")?.click());
@@ -3888,6 +4022,10 @@ function localize(){
  set("settingsSecurityTitle",t("🔐 보안","🔐 Security","🔐 セキュリティ"));
  set("settingsAppLockLabel",t("🔒 앱 잠금","🔒 App Lock","🔒 アプリロック"));
  syncAppLockSetting();
+ set("settingsInfoTitle",t("ℹ️ 앱 정보","ℹ️ About","ℹ️ アプリ情報"));
+ set("settingsPrivacy",t("📄 개인정보처리방침","📄 Privacy Policy","📄 プライバシーポリシー"));
+ set("privacyTitle",t("개인정보처리방침","Privacy Policy","プライバシーポリシー"));
+ $("privacyClose").setAttribute("aria-label",t("닫기","Close","閉じる"));
  set("settingsDangerTitle",t("⚠️ 데이터 초기화","⚠️ Data Reset","⚠️ データ初期化"));
  set("settingsFullBackup",t("📦 사진 포함 전체 백업","📦 Full Backup with Photos","📦 写真を含む完全バックアップ"));
  set("settingsTextBackup",t("📝 글만 빠른 백업","📝 Quick Text Backup","📝 テキストのみ簡易バックアップ"));
@@ -4580,7 +4718,7 @@ window.mindDiaryHandleBack=function(){
   if(document.documentElement.classList.contains("appLocked")) return false;
   if(window.appDialogBack()) return true;
   const windows=[["pinSetupOverlay","show","pinSetupCancel"],["deletePasswordModal","open","deletePasswordCancel"],
-    ["photoModal","show","photoModalClose"],["customDateModal","open","customDateCancel"],["settingsModal","open","settingsCloseBtn"]];
+    ["photoModal","show","photoModalClose"],["customDateModal","open","customDateCancel"],["privacyModal","open","privacyClose"],["settingsModal","open","settingsCloseBtn"]];
   const top=windows.find(([id,openClass])=>document.getElementById(id).classList.contains(openClass));
   if(top) document.getElementById(top[2]).click();
   return Boolean(top);

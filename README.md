@@ -87,6 +87,8 @@
 | 안드로이드 기본 구글 백업 | 일기는 올라가지 않음 |
 | 앱 잠금 | 6자리 PIN. 5번 틀리면 30초 동안 막힘 |
 
+전문은 [개인정보처리방침](https://youdongjun.github.io/MaeumDiary/privacy.html)에 있으며, 앱의 설정 화면에서도 볼 수 있습니다.
+
 **알아 두세요**
 - **백업 파일에는 암호가 없습니다.** 파일을 가진 사람은 내용을 읽을 수 있으니 나만 쓰는 곳에 저장하세요.
 - **휴대폰의 화면 잠금을 풀 수 있는 사람은 일기 PIN도 새로 정할 수 있습니다.** PIN을 잊었을 때 일기를 잃지 않게 하기 위한 방식입니다.
@@ -161,7 +163,9 @@ MaeumDiary/
 │  │  ├─ AutoBackup.java         자동 백업의 위치, 상태, 덮어쓰기 판단
 │  │  └─ AutoBackupJob.java      앱에서 나간 뒤 백업 실행
 │  └─ res/                       아이콘, 문구, 백업 규칙
-├─ docs/images/                  README 이미지
+├─ docs/
+│  ├─ images/                    README 이미지
+│  └─ privacy.html               개인정보처리방침 (웹 공개용, 앱 안의 글과 함께 수정)
 ├─ store-assets/                 스토어용 아이콘과 홍보 이미지
 └─ web-versions/                 이전 웹 버전 보관용 (수정하지 않음)
 ```
