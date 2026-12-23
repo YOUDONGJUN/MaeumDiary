@@ -5,8 +5,8 @@
 
 앱 ID: com.maeum.diary
 앱 이름: 마음 일기장
-versionCode: 2
-versionName: 1.0.1
+versionCode: 4
+versionName: 1.0.3
 compileSdk: 36
 targetSdk: 36
 minSdk: 26
