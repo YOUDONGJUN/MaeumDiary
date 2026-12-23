@@ -5,8 +5,8 @@
 
 앱 ID: com.maeum.diary
 앱 이름: 마음 일기장
-versionCode: 1
-versionName: 1.0.0
+versionCode: 2
+versionName: 1.0.1
 compileSdk: 36
 targetSdk: 36
 minSdk: 26
@@ -24,7 +24,7 @@ Android Gradle Plugin: 8.9.1
 
 Android Studio에서 이 폴더를 Open한 뒤 Gradle Sync를 진행하세요.
 Android SDK 36과 JDK 17이 설치되어 있어야 합니다.
-처음 열 때 Gradle Wrapper가 없다는 안내가 나오면 Android Studio가 제안하는 Gradle 설정/Wrapper 생성을 진행하면 됩니다.
+Gradle은 프로젝트에 들어 있는 Gradle Wrapper가 알아서 내려받습니다.
 
 Google Play 제출 전 실제 휴대폰에서 반드시 확인할 항목
 1. 일기 저장 후 앱 종료/재실행 시 내용 유지
@@ -32,6 +32,6 @@ Google Play 제출 전 실제 휴대폰에서 반드시 확인할 항목
 3. 기존 일기 수정/삭제
 4. JSON 백업 저장
 5. JSON 백업 복원
-6. 화면 회전이 세로로 유지되는지 확인
+6. 휴대폰에서는 화면이 세로로 유지되는지, 태블릿에서는 가로로 돌려도 잘 보이는지 확인
 
 AAB 생성: Android Studio > Build > Generate Signed App Bundle or APK > Android App Bundle

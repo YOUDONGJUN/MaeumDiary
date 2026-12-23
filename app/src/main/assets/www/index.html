@@ -1192,35 +1192,6 @@ const device=(navigator.language||"ko").toLowerCase();
  setLanguage(initial);
 }
 
-const oldAlert=window.alert.bind(window);
-const oldConfirm=window.confirm.bind(window);
-const messages={
-"이 기록을 삭제할까요?":["Delete this entry?","この記録を削除しますか？"],
-"일자를 선택해 주세요.":["Please choose a date.","日付を選択してください。"],
-"상황, 감정, 생각 중 하나는 입력해 주세요.":["Please enter at least a situation, emotion, or thought.","状況・感情・考えのいずれかを入力してください。"],
-"수정 내용이 저장되었습니다.":["Your changes have been saved.","変更内容を保存しました。"],
-"기록이 저장되었습니다.":["Your entry has been saved.","記録を保存しました。"],
-"삭제할 사진을 먼저 눌러 선택해 주세요.":["Select the photos you want to delete first.","削除する写真を先に選択してください。"],
-"올바른 마음 일기장 백업 파일이 아닙니다.":["This is not a valid Mind Diary backup file.","正しいこころ日記のバックアップファイルではありません。"],
-"사진 한 장의 용량은 15MB 이하만 첨부할 수 있습니다.":["Each photo must be 15 MB or smaller.","写真1枚の容量は15MB以下にしてください。"],
-"일부 사진을 불러오지 못했습니다. 다른 사진을 선택해 주세요.":["Some photos could not be loaded. Please choose different photos.","一部の写真を読み込めませんでした。別の写真を選択してください。"],
-"불러올 기록이 없습니다.":["There are no entries to import.","読み込む記録がありません。"],
-"같은 기록은 중복되지 않도록 처리됩니다.":["Duplicate entries will not be added.","同じ記録は重複しないように処理されます。"],
-"백업 파일을 읽지 못했습니다. JSON 백업 파일인지 확인해 주세요.":["Could not read the backup file. Please check that it is a JSON backup file.","バックアップファイルを読み込めませんでした。JSONバックアップファイルか確認してください。"]
-};
-function popupText(v){
-  const s=String(v);
-  if(current==="ko") return s;
-  const idx=current==="en"?0:1;
-  if(messages[s]) return messages[s][idx];
-  let m=s.match(/^선택한 사진 (\d+)장을 삭제할까요\?$/);
-  if(m) return current==="en"?`Delete ${m[1]} selected photo(s)?`:`選択した写真${m[1]}枚を削除しますか？`;
-  m=s.match(/^(\d+)개의 기록을 현재 기록에 합쳐서 불러올까요\?\n\n같은 기록은 중복되지 않도록 처리됩니다\.$/);
-  if(m) return current==="en"?`Import and merge ${m[1]} entries with your current entries?\n\nDuplicate entries will not be added.`:`${m[1]}件の記録を現在の記録に統合して読み込みますか？\n\n同じ記録は重複しないように処理されます。`;
-  m=s.match(/^(\d+)개의 백업 기록을 불러왔습니다\.$/);
-  if(m) return current==="en"?`Imported ${m[1]} backup entries.`:`${m[1]}件のバックアップ記録を読み込みました。`;
-  return s;
-}
 // Native alert/confirm are intentionally not used; custom 3-language dialogs are used instead.
 })();
 </script>
@@ -1672,10 +1643,28 @@ function trSaved(ko,en,ja){
   const lang=activeLang();
   return lang==="en"?en:lang==="ja"?ja:ko;
 }
+// 감정 목록은 여기에서만 고칩니다. k는 저장되는 값이므로 바꾸면 이전 기록과 맞지 않게 됩니다.
+const EMOTIONS=[
+ {k:"행복",e:"😊",en:"Happy",ja:"幸せ"},
+ {k:"평온",e:"😌",en:"Calm",ja:"穏やか"},
+ {k:"사랑",e:"🥰",en:"Love",ja:"愛"},
+ {k:"설렘",e:"🤩",en:"Excited",ja:"ときめき"},
+ {k:"즐거움",e:"😄",en:"Joy",ja:"楽しい"},
+ {k:"감사",e:"🙏",en:"Grateful",ja:"感謝"},
+ {k:"안도",e:"😮",en:"Relieved",ja:"安心"},
+ {k:"슬픔",e:"😢",en:"Sad",ja:"悲しい"},
+ {k:"외로움",e:"😔",en:"Lonely",ja:"寂しい"},
+ {k:"실망",e:"😞",en:"Disappointed",ja:"失望"},
+ {k:"화남",e:"😠",en:"Angry",ja:"怒り"},
+ {k:"불안",e:"😟",en:"Anxious",ja:"不安"},
+ {k:"스트레스",e:"😣",en:"Stressed",ja:"ストレス"},
+ {k:"혼란",e:"😕",en:"Confused",ja:"混乱"},
+ {k:"기타",e:"🙂",en:"Other",ja:"その他"}
+];
 const STORED_VALUES={
   "일상":["Daily Life","日常"],"가족":["Family","家族"],"직장/학교":["Work / School","職場・学校"],
   "관계":["Relationships","人間関係"],"건강":["Health","健康"],"나 자신":["Myself","自分自身"],"기타":["Other","その他"],
-  "행복":["Happy","幸せ"],"평온":["Calm","穏やか"],"사랑":["Love","愛"],"설렘":["Excited","ときめき"],"즐거움":["Joy","楽しい"],"감사":["Grateful","感謝"],"안도":["Relieved","安心"],"슬픔":["Sad","悲しい"],"외로움":["Lonely","寂しい"],"실망":["Disappointed","失望"],"화남":["Angry","怒り"],"불안":["Anxious","不安"],"스트레스":["Stressed","ストレス"],"혼란":["Confused","混乱"]
+  ...Object.fromEntries(EMOTIONS.map(x=>[x.k,[x.en,x.ja]]))
 };
 const BUILTIN_TAGS=["일상","가족","직장/학교","관계","건강","나 자신","기타"];
 function translateStoredValue(v){
@@ -1799,7 +1788,7 @@ function renderPhotoPreview(){
   wrap.classList.toggle("show",currentPhotos.length>0);
   removeBtn.style.display=currentPhotos.length ? "" : "none";
   {
-    const lang=(document.getElementById("appLanguage")?.value||"ko");
+    const lang=activeLang();
     const n=selectedPhotoIndexes.size;
     removeBtn.textContent = lang==="en"
       ? (n ? `🗑️ Delete Selected Photos (${n})` : "🗑️ Delete Selected Photos")
@@ -1852,10 +1841,6 @@ function todayString(){
   const d=new Date(), local=new Date(d.getTime()-d.getTimezoneOffset()*60000);
   return local.toISOString().slice(0,10);
 }
-function weekdayText(dateStr){
-  return weekdayTextLocalized(dateStr);
-}
-function updateWeekday(){}
 
 const datePicker=$("datePicker");
 const calendarBtn=$("calendarBtn");
@@ -1865,7 +1850,6 @@ function syncPickerFromText(){
 }
 date.value=todayString();
 datePicker.value=date.value;
-updateWeekday();
 
 date.addEventListener("input",()=>{
   let v=date.value.replace(/[^0-9]/g,"").slice(0,8);
@@ -1874,7 +1858,7 @@ date.addEventListener("input",()=>{
   date.value=v;
   syncPickerFromText();
 });
-date.addEventListener("change",()=>{syncPickerFromText();updateWeekday();});
+date.addEventListener("change",syncPickerFromText);
 
 
 let customCalView=new Date(), customCalSelected="";
@@ -1888,9 +1872,8 @@ const customDateClear=document.getElementById("customDateClear");
 const customDateCancel=document.getElementById("customDateCancel");
 const customDateSet=document.getElementById("customDateSet");
 
-function customCalLang(){return document.getElementById("appLanguage")?.value||"ko"}
 function customCalText(){
-  const l=customCalLang();
+  const l=activeLang();
   return l==="en"?
     {week:["Sun","Mon","Tue","Wed","Thu","Fri","Sat"],clear:"Clear",cancel:"Cancel",set:"Set"}:
     l==="ja"?
@@ -1898,7 +1881,7 @@ function customCalText(){
     {week:["일","월","화","수","목","금","토"],clear:"삭제",cancel:"취소",set:"설정"};
 }
 function customCalHeader(y,m,d){
-  const l=customCalLang(), dt=new Date(y,m-1,d), wd=dt.getDay();
+  const l=activeLang(), dt=new Date(y,m-1,d), wd=dt.getDay();
   const fullKo=["일","월","화","수","목","금","토"];
   const fullEn=["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
   const fullJa=["日","月","火","水","木","金","土"];
@@ -1936,8 +1919,8 @@ calendarBtn.addEventListener("click",openCustomCalendar);
 document.getElementById("customDatePrev").addEventListener("click",()=>{customCalView.setMonth(customCalView.getMonth()-1);renderCustomCalendar()});
 document.getElementById("customDateNext").addEventListener("click",()=>{customCalView.setMonth(customCalView.getMonth()+1);renderCustomCalendar()});
 customDateCancel.addEventListener("click",closeCustomCalendar);
-customDateClear.addEventListener("click",()=>{date.value="";datePicker.value="";updateWeekday();closeCustomCalendar()});
-customDateSet.addEventListener("click",()=>{if(customCalSelected){date.value=customCalSelected;datePicker.value=customCalSelected;updateWeekday()}closeCustomCalendar()});
+customDateClear.addEventListener("click",()=>{date.value="";datePicker.value="";closeCustomCalendar()});
+customDateSet.addEventListener("click",()=>{if(customCalSelected){date.value=customCalSelected;datePicker.value=customCalSelected}closeCustomCalendar()});
 customDateModal.addEventListener("click",e=>{if(e.target===customDateModal)closeCustomCalendar()});
 
 
@@ -2164,14 +2147,7 @@ function updateStats(items){
 
 function updateMoodBars(items){
   const ym=selectedMoodMonth || `${calendarViewYear}-${String(calendarViewMonth+1).padStart(2,"0")}`;
-  const moods=[
-    ["행복","😊","Happy","幸せ"],["평온","😌","Calm","穏やか"],["사랑","🥰","Love","愛"],
-    ["설렘","🤩","Excited","ときめき"],["즐거움","😄","Joy","楽しい"],["감사","🙏","Grateful","感謝"],
-    ["안도","😮","Relieved","安心"],["슬픔","😢","Sad","悲しい"],["외로움","😔","Lonely","寂しい"],
-    ["실망","😞","Disappointed","失望"],["화남","😠","Angry","怒り"],["불안","😟","Anxious","不安"],
-    ["스트레스","😣","Stressed","ストレス"],["혼란","😕","Confused","混乱"],["기타","🙂","Other","その他"]
-  ];
-  const names=moods.map(x=>x[0]);
+  const names=EMOTIONS.map(x=>x.k);
   const counts=Object.fromEntries(names.map(n=>[n,0]));
 
   items.filter(x=>(x.date||"").startsWith(ym)).forEach(x=>{
@@ -2187,20 +2163,20 @@ function updateMoodBars(items){
   const max=Math.max(0,...Object.values(counts));
   const lang=activeLang();
   document.querySelectorAll("#moodChart .moodCol").forEach((col,i)=>{
-    const mood=moods[i], count=counts[mood[0]]||0;
+    const mood=EMOTIONS[i], count=counts[mood.k]||0;
     const bar=col.querySelector(".bar");
     const value=col.querySelector(".moodValue");
     value.textContent=count;
     bar.style.height=max===0 ? "0px" : `${Math.round((count/max)*135)}px`;
-    const label=lang==="en"?mood[2]:lang==="ja"?mood[3]:mood[0];
+    const label=translateStoredValue(mood.k);
     bar.title=lang==="en"?`${label}: ${count}`:lang==="ja"?`${label} ${count}回`:`${label} ${count}회`;
   });
 
   const legend=document.querySelectorAll("#moodLegend span");
-  moods.forEach((mood,i)=>{
+  EMOTIONS.forEach((mood,i)=>{
     if(!legend[i]) return;
-    const label=lang==="en"?mood[2]:lang==="ja"?mood[3]:mood[0];
-    legend[i].textContent=`${mood[1]} ${label}`;
+    const label=translateStoredValue(mood.k);
+    legend[i].textContent=`${mood.e} ${label}`;
   });
 }
 
@@ -2407,7 +2383,7 @@ function syncSaveButton(){
   $("saveBtn").textContent=editingId?trSaved("✏️ 수정 내용 저장","✏️ Save Changes","✏️ 変更を保存"):trSaved("💾 저장하기","💾 Save","💾 保存");
 }
 function fillForm(values){
-  date.value=isValidDiaryDate(values.date)?values.date:todayString(); datePicker.value=date.value; updateWeekday();
+  date.value=isValidDiaryDate(values.date)?values.date:todayString(); datePicker.value=date.value;
   setTagValue(values.tag); emotion.value=values.emotion||"";
   setIntensity(values.intensity===undefined||values.intensity===null||values.intensity===""?5:values.intensity);
   situation.value=values.situation||""; thought.value=values.thought||"";
@@ -3336,12 +3312,6 @@ const dailyTailJA=[
   "誰よりも先に、自分の心を大切にしてあげましょう。"
 ];
 
-function getLang(){
-  const select=document.getElementById("appLanguage");
-  if(select && ["ko","en","ja"].includes(select.value)) return select.value;
-  const saved=localStorage.getItem("maeumDiaryLanguageV2");
-  return ["ko","en","ja"].includes(saved)?saved:"ko";
-}
 function todayIndex(){
   const now=new Date();
   const dayNumber=Math.floor(Date.UTC(now.getFullYear(),now.getMonth(),now.getDate())/86400000);
@@ -3354,7 +3324,7 @@ function emojiOf(s){
 function renderDailyMessageInLanguage(){
   const el=document.getElementById("dailyMessage");
   if(!el || typeof dailyMessages==="undefined" || !dailyMessages.length) return;
-  const i=todayIndex(), lang=getLang();
+  const i=todayIndex(), lang=activeLang();
   const original=dailyMessages[i];
   if(lang==="ko"){ el.textContent=original; return; }
 
@@ -3386,7 +3356,7 @@ setTimeout(renderDailyMessageInLanguage,250);
 const target=document.getElementById("dailyMessage");
 if(target){
   const mo=new MutationObserver(function(){
-    const lang=getLang();
+    const lang=activeLang();
     if(lang!=="ko"){
       const i=todayIndex(), emoji=emojiOf(dailyMessages[i]);
       const wanted=lang==="en"
@@ -3407,7 +3377,7 @@ if(target){
 function syncPhotoRemoveLanguage(){
   const btn=document.getElementById("photoRemoveBtn");
   if(!btn) return;
-  const lang=document.getElementById("appLanguage")?.value || "ko";
+  const lang=activeLang();
   const m=btn.textContent.match(/\((\d+)\)/);
   const n=m?m[1]:"";
   const next = lang==="en"
@@ -3432,8 +3402,7 @@ syncPhotoRemoveLanguage();
 "use strict";
 const DRAFT_KEY="mindDiaryDraftV1";
 const $id=id=>document.getElementById(id);
-const L=()=>document.getElementById("appLanguage")?.value||"ko";
-const T=(ko,en,ja)=>L()==="en"?en:L()==="ja"?ja:ko;
+const L=activeLang, T=trSaved;
 
 window.isValidDiaryDate=function(v){
   if(!/^\d{4}-\d{2}-\d{2}$/.test(v||"")) return false;
@@ -3511,7 +3480,6 @@ function localizeAddedUI(){
   if(sd)sd.setAttribute("aria-label",T("시작일","Start date","開始日"));
   if(ed)ed.setAttribute("aria-label",T("종료일","End date","終了日"));
   const setOptions=(id,arr)=>{const e=$id(id);if(!e)return;[...e.options].forEach((o,i)=>{if(arr[i])o.textContent=arr[i]});};
-  setOptions("filterEmotion", l==="en"?["All emotions","😊 Happy","😌 Calm","🥰 Love","😢 Sad","😠 Angry","😟 Anxious"]:l==="ja"?["すべての感情","😊 幸せ","😌 穏やか","🥰 愛","😢 悲しい","😠 怒り","😟 不安"]:["모든 감정","😊 행복","😌 평온","🥰 사랑","😢 슬픔","😠 화남","😟 불안"]);
   setOptions("filterTag", l==="en"?["All categories","Daily Life","Family","Work / School","Relationships","Health","Myself","Other"]:l==="ja"?["すべてのカテゴリー","日常","家族","職場・学校","人間関係","健康","自分自身","その他"]:["모든 분류","일상","가족","직장/학교","관계","건강","나 자신","기타"]);
   setOptions("filterSort", l==="en"?["Newest first","Oldest first","Highest intensity"]:l==="ja"?["新しい順","古い順","感情強度が高い順"]:["최신순","오래된순","감정 강도 높은순"]);
   const close=$id("photoModalClose"),prev=$id("photoModalPrev"),next=$id("photoModalNext"),img=$id("photoModalImg");
@@ -3527,6 +3495,7 @@ document.addEventListener("visibilitychange",()=>{if(document.visibilityState===
 window.addEventListener("beforeunload",()=>{if(draftTimer)writeDraft()});
 setTimeout(()=>{
   // 어느 기록에서도 쓰지 않는 사진 파일을 정리합니다. 저장소에 문제가 있었다면 건드리지 않습니다.
+  // 손상된 일기 파일을 보관하고 있는 동안에는 DiaryStore가 정리하지 않습니다.
   if(useNative&&!storageProblem) nativeStore.keepOnlyPhotos(JSON.stringify([load().map(x=>x.photos),readDraft()?.photos]));
   restoreDraft();localizeAddedUI();updateStorageStatus();
   if(!storageProblem) localStorage.removeItem("mindDiaryPreRestoreSafetyV1"); // 예전 버전이 복원할 때마다 남기던 사본
@@ -3548,8 +3517,7 @@ const PASS="mindDiaryAppLockPinV1", ENABLE="mindDiaryAppLockEnabled",
  LAST="mindDiaryLastActiveAt", AUTO="mindDiaryAutoLockSeconds";
 const $=id=>document.getElementById(id), overlay=$("appLockOverlay"), input=$("appLockPassword"),
  title=$("appLockTitle"), desc=$("appLockDesc"), submit=$("appLockSubmit"), error=$("appLockError");
-const lang=()=>$("appLanguage")?.value||localStorage.getItem("maeumDiaryLanguageV2")||"ko";
-const t=(ko,en,ja)=>lang()==="en"?en:lang()==="ja"?ja:ko;
+const t=trSaved;
 async function hash(v){
  try{if(crypto?.subtle){const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode("MindDiary|"+v));return Array.from(new Uint8Array(b)).map(x=>x.toString(16).padStart(2,"0")).join("")}}catch(_){}
  let h=2166136261;for(const c of "MindDiary|"+v){h^=c.charCodeAt(0);h=Math.imul(h,16777619)}return "f"+(h>>>0).toString(16);
@@ -3619,8 +3587,7 @@ if(enabled()) show(); else { localStorage.setItem(ENABLE,"0"); hide(); }
 "use strict";
 const $=id=>document.getElementById(id);
 const panel=$("advancedFilters"),toggle=$("toggleFiltersBtn");
-const lang=()=>document.getElementById("appLanguage")?.value||"ko";
-const t=(ko,en,ja)=>lang()==="en"?en:lang()==="ja"?ja:ko;
+const t=trSaved;
 function setFilterOpen(open){
   panel?.classList.toggle("filterPanelCollapsed",!open);
   toggle?.setAttribute("aria-expanded",String(open));
@@ -3648,8 +3615,7 @@ localize();
 (function(){
 "use strict";
 const $=id=>document.getElementById(id);
-const lang=()=>document.getElementById("appLanguage")?.value||localStorage.getItem("maeumDiaryLanguageV2")||"ko";
-const tr=(ko,en,ja)=>lang()==="en"?en:lang()==="ja"?ja:ko;
+const tr=trSaved;
 
 function localizeFilterHelp(){
   const set=(id,txt)=>{const e=$(id);if(e)e.textContent=txt};
@@ -3706,8 +3672,7 @@ setTimeout(localizeFilterHelp,60);
 (function(){
 "use strict";
 const $=id=>document.getElementById(id);
-const lang=()=>document.getElementById("appLanguage")?.value||localStorage.getItem("maeumDiaryLanguageV2")||"ko";
-const tr=(ko,en,ja)=>lang()==="en"?en:lang()==="ja"?ja:ko;
+const lang=activeLang, tr=trSaved;
 const LOCK_KEY="mindDiaryAutoLockSeconds";
 
 const entries=()=>load();
@@ -3961,8 +3926,7 @@ setTimeout(localizeFinal,120);
 "use strict";
 const $=id=>document.getElementById(id);
 const modal=$("settingsModal");
-const lang=()=>document.getElementById("appLanguage")?.value||localStorage.getItem("maeumDiaryLanguageV2")||"ko";
-const t=(ko,en,ja)=>lang()==="en"?en:lang()==="ja"?ja:ko;
+const t=trSaved;
 function syncStats(){
  [["settingsStatEntries","statEntries"],["settingsStatPhotos","statPhotos"],["settingsStatSize","statSize"],["settingsStatBackup","statBackup"]].forEach(([a,b])=>{if($(a)&&$(b))$(a).textContent=$(b).textContent});
  const orig=$("autoLockSelect"),set=$("settingsAutoLock");if(orig&&set)set.value=orig.value;
@@ -4051,8 +4015,7 @@ setTimeout(localize,150);
 const bridge=window.AndroidBridge;
 if(typeof bridge?.autoBackupStatus!=="function") return; // 브라우저 미리보기에는 자동 백업이 없습니다.
 const $=id=>document.getElementById(id);
-const lang=()=>$("appLanguage")?.value||"ko";
-const t=(ko,en,ja)=>lang()==="en"?en:lang()==="ja"?ja:ko;
+const t=trSaved;
 const LAST_KEY="mindDiaryLastBackupAt", TOLD_KEY="mindDiaryAutoBackupProblemTold";
 let state={on:false};
 
@@ -4073,9 +4036,9 @@ function problemText(){
   `Your diary went from ${state.savedCount} to ${load().length} entries, so auto backup has paused. The previous backup is unchanged. If you deleted them yourself, tap 'Back Up Now'.`,
   `日記が${state.savedCount}件から${load().length}件へ大きく減ったため、自動バックアップを止めました。以前のバックアップはそのままです。自分で削除した場合は「今すぐバックアップ」を押してください。`);
  return t(
-  "마지막 자동 백업을 저장하지 못했습니다. '지금 백업'을 눌러 보고, 계속 안 되면 저장 위치를 바꿔 주세요. 일기는 휴대폰에 그대로 있습니다.",
-  "The last auto backup could not be saved. Tap 'Back Up Now', and if it keeps failing, change the location. Your diary is still on this phone.",
-  "前回の自動バックアップを保存できませんでした。「今すぐバックアップ」を押し、続けて失敗する場合は保存先を変更してください。日記は端末にそのまま残っています。");
+  "마지막 자동 백업을 저장하지 못했습니다. '지금 백업'을 눌러 보고, 계속 안 되면 휴대폰의 남은 공간을 확인하거나 저장 위치를 바꿔 주세요. 일기는 휴대폰에 그대로 있습니다.",
+  "The last auto backup could not be saved. Tap 'Back Up Now', and if it keeps failing, check the free space on your phone or change the location. Your diary is still on this phone.",
+  "前回の自動バックアップを保存できませんでした。「今すぐバックアップ」を押し、続けて失敗する場合は端末の空き容量を確認するか、保存先を変更してください。日記は端末にそのまま残っています。");
 }
 
 function show(){
@@ -4177,8 +4140,7 @@ setTimeout(()=>{refresh();tellProblem()},900); // 저장소 문제 알림이 먼
 (function(){
 "use strict";
 const $=id=>document.getElementById(id);
-const lang=()=>document.getElementById("appLanguage")?.value||localStorage.getItem("maeumDiaryLanguageV2")||"ko";
-const t=(ko,en,ja)=>lang()==="en"?en:lang()==="ja"?ja:ko;
+const t=trSaved;
 const modal=$("deletePasswordModal"), input=$("deletePasswordInput"), err=$("deletePasswordError");
 let answer=null;
 
@@ -4242,30 +4204,11 @@ async function deleteAll(){
 (function(){
 "use strict";
 const $=id=>document.getElementById(id);
-const LANG_KEY="maeumDiaryLanguageV2";
-const lang=()=>document.getElementById("appLanguage")?.value||localStorage.getItem(LANG_KEY)||"ko";
-const t=(ko,en,ja)=>lang()==="en"?en:lang()==="ja"?ja:ko;
+const t=trSaved;
 
-const emotions=[
- {k:"행복",e:"😊",en:"Happy",ja:"幸せ"},
- {k:"평온",e:"😌",en:"Calm",ja:"穏やか"},
- {k:"사랑",e:"🥰",en:"Love",ja:"愛"},
- {k:"설렘",e:"🤩",en:"Excited",ja:"ときめき"},
- {k:"즐거움",e:"😄",en:"Joy",ja:"楽しい"},
- {k:"감사",e:"🙏",en:"Grateful",ja:"感謝"},
- {k:"안도",e:"😮",en:"Relieved",ja:"安心"},
- {k:"슬픔",e:"😢",en:"Sad",ja:"悲しい"},
- {k:"외로움",e:"😔",en:"Lonely",ja:"寂しい"},
- {k:"실망",e:"😞",en:"Disappointed",ja:"失望"},
- {k:"화남",e:"😠",en:"Angry",ja:"怒り"},
- {k:"불안",e:"😟",en:"Anxious",ja:"不安"},
- {k:"스트레스",e:"😣",en:"Stressed",ja:"ストレス"},
- {k:"혼란",e:"😕",en:"Confused",ja:"混乱"},
- {k:"기타",e:"🙂",en:"Other",ja:"その他"}
-];
 let selected=[];
 
-function label(x){return lang()==="en"?x.en:lang()==="ja"?x.ja:x.k}
+function label(x){return translateStoredValue(x.k)}
 function ensureHint(){
  let h=$("emotionSelectionHint");
  const grid=$("emotionGrid");
@@ -4280,7 +4223,7 @@ function renderEmotionGrid(){
  const grid=$("emotionGrid"); if(!grid)return;
  grid.classList.add("multiEmotionGrid");
  grid.innerHTML="";
- emotions.forEach(x=>{
+ EMOTIONS.forEach(x=>{
    const b=document.createElement("button"); b.type="button"; b.className="emotionBtn";
    b.dataset.emotion=x.k;
    b.innerHTML=`<span class="emotionEmoji">${x.e}</span><span class="emotionLabel">${label(x)}</span>`;
@@ -4302,13 +4245,13 @@ function rebuildFilter(){
  const f=$("filterEmotion");if(!f)return;
  const old=f.value;f.innerHTML="";
  const all=document.createElement("option");all.value="";all.textContent=t("모든 감정","All emotions","すべての感情");f.appendChild(all);
- emotions.filter(x=>x.k!=="기타").forEach(x=>{const o=document.createElement("option");o.value=x.k;o.textContent=`${x.e} ${label(x)}`;f.appendChild(o)});
- const other=emotions.find(x=>x.k==="기타"),o=document.createElement("option");o.value=other.k;o.textContent=`${other.e} ${label(other)}`;f.appendChild(o);
+ EMOTIONS.filter(x=>x.k!=="기타").forEach(x=>{const o=document.createElement("option");o.value=x.k;o.textContent=`${x.e} ${label(x)}`;f.appendChild(o)});
+ const other=EMOTIONS.find(x=>x.k==="기타"),o=document.createElement("option");o.value=other.k;o.textContent=`${other.e} ${label(other)}`;f.appendChild(o);
  if([...f.options].some(o=>o.value===old))f.value=old;
 }
 function restoreFromField(){
  const v=$("emotion")?.value||"";
- selected=v.split(/\s*·\s*|\s*,\s*/).map(x=>x.trim()).filter(x=>emotions.some(e=>e.k===x)).slice(0,3);
+ selected=v.split(/\s*·\s*|\s*,\s*/).map(x=>x.trim()).filter(x=>EMOTIONS.some(e=>e.k===x)).slice(0,3);
  renderEmotionGrid();
 }
 function localize(){renderEmotionGrid();rebuildFilter();ensureHint()}
@@ -4334,8 +4277,7 @@ setTimeout(()=>{restoreFromField();rebuildFilter()},180);
 (function(){
 "use strict";
 const $=id=>document.getElementById(id);
-const lang=()=>document.getElementById("appLanguage")?.value||localStorage.getItem("maeumDiaryLanguageV2")||"ko";
-const t=(ko,en,ja)=>lang()==="en"?en:lang()==="ja"?ja:ko;
+const t=trSaved;
 function selectedButtons(){return [...document.querySelectorAll("#emotionGrid .emotionBtn.selected")]}
 function ensureCount(){
  const grid=$("emotionGrid"); if(!grid)return;
@@ -4389,8 +4331,7 @@ body.highContrast .card,body.highContrast .entry,body.highContrast .sideBox{bord
 (function(){
 "use strict";
 const $=id=>document.getElementById(id);
-const L=()=>$("appLanguage")?.value||localStorage.getItem("maeumDiaryLanguageV2")||"ko";
-const T=(ko,en,ja)=>L()==="en"?en:L()==="ja"?ja:ko;
+const T=trSaved;
 let undoTimer=null;
 
 function ensureTools(){
@@ -4531,9 +4472,7 @@ function report(){
  const counts={};cur.forEach(x=>String(x.emotion||"").split(/\s*·\s*|\s*,\s*/).filter(Boolean).forEach(e=>counts[e]=(counts[e]||0)+1));
  const top=Object.entries(counts).sort((a,b)=>b[1]-a[1])[0];
  const avg=cur.length?cur.reduce((z,x)=>z+Number(x.intensity||0),0)/cur.length:0;
- const EMO={행복:["Happy","幸せ"],평온:["Calm","穏やか"],사랑:["Love","愛"],설렘:["Excited","ときめき"],즐거움:["Joy","楽しい"],감사:["Grateful","感謝"],안도:["Relieved","安心"],슬픔:["Sad","悲しい"],외로움:["Lonely","寂しい"],실망:["Disappointed","失望"],화남:["Angry","怒り"],불안:["Anxious","不安"],스트레스:["Stressed","ストレス"],혼란:["Confused","混乱"],기타:["Other","その他"]};
- const emoName=k=>EMO[k]?T(k,EMO[k][0],EMO[k][1]):k;
- $("wbMonthTop").textContent=top?`${emoName(top[0])} · ${top[1]}`:"-";
+ $("wbMonthTop").textContent=top?`${translateStoredValue(top[0])} · ${top[1]}`:"-";
  $("wbMonthDetail").textContent=cur.length?T(`기록 ${cur.length}개 · 평균 강도 ${avg.toFixed(1)}/10`,`${cur.length} entries · Avg. intensity ${avg.toFixed(1)}/10`,`${cur.length}件 · 平均強度 ${avg.toFixed(1)}/10`):T("이번 달 기록이 없습니다.","No entries this month.","今月の記録はありません。");
  const diff=cur.length-old.length;$("wbCompare").textContent=diff===0?"0":(diff>0?`+${diff}`:`${diff}`);
  $("wbCompareHelp").textContent=T(`지난달 ${old.length}개 → 이번 달 ${cur.length}개`,`${old.length} last month → ${cur.length} this month`, `先月${old.length}件 → 今月${cur.length}件`);
@@ -4656,8 +4595,7 @@ sel.addEventListener("change",refreshAll,true);
  const overlay=$("pinSetupOverlay"),currentRow=$("pinCurrentRow"),current=$("pinCurrentInput"),
        fresh=$("pinNewInput"),confirm=$("pinConfirmInput"),error=$("pinSetupError");
  let changeMode=false;
- const lang=()=>$("appLanguage")?.value||localStorage.getItem("maeumDiaryLanguageV2")||"ko";
- const t=(ko,en,ja)=>lang()==="en"?en:lang()==="ja"?ja:ko;
+ const t=trSaved;
  function localize(){
   $("pinSetupTitle").textContent=changeMode?t("앱 잠금 PIN 변경","Change App Lock PIN","アプリロックPIN変更"):t("앱 잠금 PIN 설정","Set App Lock PIN","アプリロックPIN設定");
   $("pinCurrentLabel").textContent=t("현재 6자리 PIN","Current 6-digit PIN","現在の6桁PIN");

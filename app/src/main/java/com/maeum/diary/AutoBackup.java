@@ -13,8 +13,12 @@ import android.content.pm.ProviderInfo;
 import android.database.Cursor;
 import android.net.Uri;
 import android.os.Build;
+import android.os.ParcelFileDescriptor;
 import android.provider.DocumentsContract;
 import android.provider.OpenableColumns;
+import android.system.ErrnoException;
+import android.system.Os;
+import android.system.StructStatVfs;
 
 import org.json.JSONArray;
 import org.json.JSONException;
@@ -153,6 +157,10 @@ final class AutoBackup {
                 try (OutputStream out = new FileOutputStream(ready)) {
                     store.exportBackup(withHeader(entries), out);
                 }
+                if (!hasRoom(uri, ready.length())) return problem(FAILED);
+                // 여기부터는 이전 백업이 지워집니다. 다 쓰기 전에 앱이 종료되면 다음에 꼭 다시 쓰도록,
+                // 백업을 마쳤다는 기록을 먼저 지웁니다.
+                prefs.edit().remove("stamp").commit();
                 try (OutputStream out = openToReplace(context.getContentResolver(), uri)) {
                     Files.copy(ready.toPath(), out);
                 }
@@ -168,6 +176,22 @@ final class AutoBackup {
             } finally {
                 ready.delete();
             }
+        }
+    }
+
+    /**
+     * 이전 백업을 비우기 전에 새 백업이 들어갈 자리가 있는지 봅니다.
+     * 클라우드는 확인하려면 파일을 내려받아야 할 수 있어, 휴대폰과 SD 카드만 봅니다.
+     */
+    private boolean hasRoom(Uri uri, long size) {
+        String place = prefs.getString("place", "");
+        if (!"phone".equals(place) && !"card".equals(place)) return true;
+        try (ParcelFileDescriptor file = context.getContentResolver().openFileDescriptor(uri, "r")) {
+            if (file == null) return true;
+            StructStatVfs disk = Os.fstatvfs(file.getFileDescriptor());
+            return size <= disk.f_bavail * disk.f_frsize + Math.max(0, file.getStatSize());
+        } catch (IOException | ErrnoException | RuntimeException e) {
+            return true; // 알 수 없으면 그대로 써 보고, 실패하면 다시 시도합니다.
         }
     }
 

@@ -26,6 +26,7 @@ final class DiaryStore {
     private static final String PHOTO_NAME = "[a-f0-9]{32}\\.(?:jpg|png|webp|gif)";
     private static final Pattern PHOTO_FILE = Pattern.compile(PHOTO_NAME);
     private static final Pattern PHOTO_REF = Pattern.compile("photo:(" + PHOTO_NAME + ")");
+    private static final String BROKEN = "entries.broken-";
     private static final Pattern PHOTO_JSON = Pattern.compile("\"photo:(" + PHOTO_NAME + ")\"");
 
     private final File dir;
@@ -67,7 +68,7 @@ final class DiaryStore {
     /** 읽을 수 없게 된 파일을 지우지 않고 따로 보관합니다. */
     synchronized void setAsideBroken() throws IOException {
         if (!current.exists()) return;
-        File kept = new File(dir, "entries.broken-" + System.currentTimeMillis() + ".json");
+        File kept = new File(dir, BROKEN + System.currentTimeMillis() + ".json");
         Files.move(current.toPath(), kept.toPath(), StandardCopyOption.REPLACE_EXISTING);
     }
 
@@ -118,8 +119,13 @@ final class DiaryStore {
         return "image/" + ("jpg".equals(type) ? "jpeg" : type);
     }
 
-    /** refs에 적힌 사진만 남기고, 어느 기록에서도 쓰지 않는 사진을 지웁니다. */
+    /**
+     * refs에 적힌 사진만 남기고, 어느 기록에서도 쓰지 않는 사진을 지웁니다.
+     * 손상된 글을 보관하고 있는 동안에는 그 글에 있던 사진일 수 있으므로 아무것도 지우지 않습니다.
+     */
     synchronized void keepOnlyPhotos(String refs) {
+        String[] broken = dir.list((folder, name) -> name.startsWith(BROKEN));
+        if (broken == null || broken.length > 0) return;
         Set<String> used = new HashSet<>();
         Matcher matcher = PHOTO_REF.matcher(refs);
         while (matcher.find()) used.add(matcher.group(1));

@@ -111,6 +111,7 @@ public class MainActivity extends Activity {
                     OnBackInvokedDispatcher.PRIORITY_DEFAULT, this::goBack);
         }
         autoBackup.onChange(() -> tellPage("onAndroidAutoBackupChanged", ""));
+        autoBackup.scheduleIfChanged(false); // 지난번에 백업을 끝내지 못했다면 다시 합니다.
         webView.loadUrl(PAGE);
     }
 

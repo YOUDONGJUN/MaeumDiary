@@ -129,7 +129,7 @@
 
 ## 개발자 안내
 
-화면은 HTML 파일 하나로 만들고, 저장·백업·잠금처럼 휴대폰 기능이 필요한 부분은 Java로 처리합니다. 외부 라이브러리는 쓰지 않습니다.
+화면은 HTML 파일 하나로 만들고, 저장·백업·잠금처럼 휴대폰 기능이 필요한 부분은 Java로 처리합니다. 앱에는 외부 라이브러리를 넣지 않으며, 테스트에만 JUnit을 씁니다.
 
 ### 실행하기
 
@@ -138,18 +138,21 @@
 | Android Studio | Android Gradle Plugin 8.9.1을 지원하는 버전 |
 | JDK | 17 이상 |
 | Android SDK | 36 |
-| Gradle | 8.11.1 이상 |
+| Gradle | 따로 설치하지 않아도 됩니다. 프로젝트의 Gradle Wrapper(8.14.3)를 씁니다. |
 
 1. Android Studio에서 이 폴더를 엽니다.
-2. Gradle Sync가 끝나면 휴대폰이나 에뮬레이터를 골라 실행합니다. Gradle Wrapper가 없다는 안내가 나오면 Android Studio가 제안하는 대로 만들면 됩니다.
+2. Gradle Sync가 끝나면 휴대폰이나 에뮬레이터를 골라 실행합니다.
 
 명령줄에서는 다음과 같이 빌드합니다.
 
 ```bash
-gradle assembleDebug     # 설치해서 써 보는 APK
-gradle lintDebug         # 코드 검사
-gradle bundleRelease     # 출시용 AAB (서명 전)
+./gradlew assembleDebug      # 설치해서 써 보는 APK
+./gradlew testDebugUnitTest  # 저장 기능 테스트
+./gradlew lintDebug          # 코드 검사
+./gradlew bundleRelease      # 출시용 AAB (서명 전)
 ```
+
+Windows 명령 프롬프트와 PowerShell에서는 `./gradlew` 대신 `.\gradlew`를 씁니다.
 
 ### 프로젝트 구조
 
@@ -163,6 +166,7 @@ MaeumDiary/
 │  │  ├─ AutoBackup.java         자동 백업의 위치, 상태, 덮어쓰기 판단
 │  │  └─ AutoBackupJob.java      앱에서 나간 뒤 백업 실행
 │  └─ res/                       아이콘, 문구, 백업 규칙
+├─ app/src/test/                 DiaryStore 테스트
 ├─ docs/
 │  ├─ images/                    README 이미지
 │  └─ privacy.html               개인정보처리방침 (웹 공개용, 앱 안의 글과 함께 수정)
@@ -178,10 +182,11 @@ MaeumDiary/
 |---|---|
 | `entries.json` | 일기 글. 사진은 파일 이름만 적습니다. |
 | `entries.previous.json` | 바로 전 저장본. 위 파일이 깨지면 여기서 복구합니다. |
+| `entries.broken-*.json` | 읽을 수 없게 된 글. 지우지 않고 보관하며, 이 파일이 있는 동안에는 사진도 정리하지 않습니다. |
 | `photos/` | 사진 파일. 같은 사진은 한 번만 저장합니다. |
 | `settings.json` | 화면 설정, 직접 만든 분류, 쓰던 글 |
 
-백업 파일은 사진까지 들어 있는 JSON 파일 하나입니다. 만들다가 실패해도 이전 백업이 남도록, 앱 안에서 끝까지 만든 다음 고른 위치로 옮깁니다.
+백업 파일은 사진까지 들어 있는 JSON 파일 하나입니다. 만들다가 실패해도 이전 백업이 남도록, 앱 안에서 끝까지 만든 다음 고른 위치로 옮깁니다. 휴대폰이나 SD 카드의 남은 공간이 모자라면 이전 백업을 건드리지 않고, 옮기는 도중에 앱이 종료되면 다시 씁니다.
 
 ### 출시 전 확인
 
@@ -189,6 +194,7 @@ MaeumDiary/
 - [ ] 앱을 완전히 껐다 켠 뒤에도 일기가 남아 있는지
 - [ ] 구글 드라이브로 자동 백업을 켜고, 드라이브의 파일이 갱신되는지
 - [ ] 앱을 지웠다 다시 설치해 백업 파일로 되살리기
+- [ ] 태블릿이나 폴더블을 가로로 돌렸을 때 화면이 잘 보이는지
 - [ ] PIN 잠금, PIN을 잊었을 때 다시 만들기
 - [ ] Android Studio의 **Build → Generate Signed App Bundle or APK**에서 본인 키로 서명한 AAB 만들기
 
@@ -196,4 +202,5 @@ MaeumDiary/
 
 | 버전 | 상태 | 앱 ID |
 |---|---|---|
-| 1.0.0 (1) | Google Play 출시 준비 중 | `com.maeum.diary` |
+| 1.0.1 (2) | Google Play 출시 준비 중. 일기 파일이 손상됐을 때 사진이 지워지던 문제와 끊긴 자동 백업을 다시 하지 않던 문제 수정 | `com.maeum.diary` |
+| 1.0.0 (1) | 첫 버전 | `com.maeum.diary` |
