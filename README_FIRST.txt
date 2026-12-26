@@ -3,7 +3,7 @@
 이 프로젝트는 이번에 제공된 마음일기장_PWA(1).zip만을 기준으로 새로 만들었습니다.
 이전 Android 프로젝트/AAB 설정은 사용하지 않았습니다.
 
-앱 ID: com.maeum.diary
+앱 ID: com.maeum.minddiary
 앱 이름: 마음 일기장
 versionCode: 1
 versionName: 1.0.0

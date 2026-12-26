@@ -7,7 +7,7 @@ android {
     compileSdk 36
 
     defaultConfig {
-        applicationId 'com.maeum.diary'
+        applicationId 'com.maeum.minddiary'
         minSdk 26
         targetSdk 36
         versionCode 1

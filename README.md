@@ -196,4 +196,4 @@ MaeumDiary/
 
 | 버전 | 상태 | 앱 ID |
 |---|---|---|
-| 1.0.0 (1) | Google Play 출시 준비 중 | `com.maeum.diary` |
+| 1.0.0 (1) | Google Play 출시 준비 중 | `com.maeum.minddiary` |
